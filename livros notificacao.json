@@ -1,0 +1,266 @@
+{
+  "name": "livros notificacao",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -240
+      ],
+      "id": "d566b57a-6771-4a6a-9202-5abc9150dd2f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/books/v1/volumes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.busca }}"
+            },
+            {
+              "name": "langRestrict",
+              "value": "pt"
+            },
+            {
+              "name": "maxResults",
+              "value": "40"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -112,
+        -48
+      ],
+      "id": "c23cbf39-ad82-44a0-bdf0-3fa4326ddc19",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "h4j9wetC8a8tTaAP",
+          "name": "Query Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3268ffa9-3099-4617-85bb-8e50e3bef94d",
+              "leftValue": "={{ $json.volumeInfo.authors[0] }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "37f20922-c726-49fa-af38-de9459ded4f1",
+              "leftValue": "={{ $json.volumeInfo.publishedDate }}",
+              "rightValue": "^(2025|2026)",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "33799ec9-3249-4b8c-92a0-b22f57ec1886",
+              "leftValue": "={{ $json.volumeInfo.language }}",
+              "rightValue": "pt",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        320,
+        -64
+      ],
+      "id": "b2e6d04e-5586-4fc6-9bb3-d80f545bd6a3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "SEU_CHAT_ID",
+        "text": "=📚 <b>NOVO LANÇAMENTO ENCONTRADO!</b>\n\n📖 <b>Título:</b> {{ $json.volumeInfo.title }}\n✍️ <b>Autor(a):</b> {{ $json.volumeInfo.authors ? $json.volumeInfo.authors.join(', ') : 'Não informado' }}\n🏢 <b>Editora:</b> {{ $json.volumeInfo.publisher || 'Não informada' }}\n📅 <b>Publicação:</b> {{ $json.volumeInfo.publishedDate || 'Data não informada' }}\n\n📝 <i>{{ $json.volumeInfo.description ? $json.volumeInfo.description.substring(0, 200) + '...' : 'Sinopse indisponível.' }}</i>\n\n🔗 <a href=\"{{ $json.volumeInfo.infoLink }}\">Ver detalhes e prévia do livro</a>",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        -160
+      ],
+      "id": "d0721c8c-8389-4c4a-9396-281bb83fad7a",
+      "name": "Send a text message",
+      "webhookId": "09f76e49-f1c9-4e6c-8cbe-63b745969281",
+      "credentials": {
+        "telegramApi": {
+          "id": "HtO6zeL2gkWmOvsS",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "2919f68d-ab51-478a-b89f-b02919e72f56",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn [\n  { json: { busca: 'inauthor:\"Stephen King\"' } },\n  { json: { busca: 'inauthor:\"Ali Hazelwood\"' } },\n  { json: { busca: 'inauthor:\"Freida McFadden\"' } },\n  { json: { busca: 'inauthor:\"Raphael montes\"' } },\n  { json: { busca: 'inauthor:\"Alice Feeney\"' } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -240
+      ],
+      "id": "19def9da-fa05-4973-961b-840eaf4b1232",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                6
+              ],
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        -384
+      ],
+      "id": "52eca590-8830-44a2-9dc6-3b6e609f89e5",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "25eefe15-1d37-48ea-85de-33e903813f34",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "efcbd552e05656ac10dd5f9920189dd157b094ea87611d7b7ff63af50e39fa8e"
+  },
+  "nodeGroups": [],
+  "id": "hVLEPVwGM0uk9DF8",
+  "tags": []
+}
