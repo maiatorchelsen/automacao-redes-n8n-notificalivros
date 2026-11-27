@@ -51,8 +51,8 @@ Este projeto não usa um arquivo `.env`: as credenciais são cadastradas e armaz
 
 Após executar o workflow, registre uma captura da mensagem recebida no Telegram e, se possível, do fluxo no n8n. Adicione as imagens ao repositório e atualize os caminhos abaixo:
 
-- **Mensagem no Telegram:** `docs/imagens/notificacao-telegram.png`
-- **Workflow no n8n:** `docs/imagens/workflow-n8n.png`
+- **Mensagem no Telegram:** `evidencias/notificacao.png`
+- **Workflow no n8n:** `evidencias/fluxoSistema.png`
 
 As imagens ainda precisam ser adicionadas; não há capturas de execução neste repositório.
 
